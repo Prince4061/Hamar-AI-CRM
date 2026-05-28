@@ -1,0 +1,403 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Futuristic Neon Glowing Filters and SVGs -->
+<svg style="display: none;">
+    <defs>
+        <filter id="neon-glow-purple" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+            </feMerge>
+        </filter>
+        <filter id="neon-glow-green" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+            </feMerge>
+        </filter>
+        <filter id="neon-glow-gold" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+            </feMerge>
+        </filter>
+        <filter id="neon-glow-blue" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+            </feMerge>
+        </filter>
+    </defs>
+</svg>
+
+<div class="dashboard-wrapper-max">
+    <div class="content-header">
+        <div class="header-title">
+            <h1>Dashboard</h1>
+            <p>Hamar AI CRM &mdash; Operations overview, revenue tracking, and client sector distributions.</p>
+        </div>
+        <div class="header-actions">
+            <!-- Calendar selector -->
+            <button class="btn btn-secondary btn-header-outline" style="padding: 0.65rem 1rem;">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="16" height="16">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span style="font-size: 0.85rem; font-weight: 600;">28 May 2026</span>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" style="color: var(--text-secondary);">
+                    <path d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+
+            <!-- Export button -->
+            <button class="btn btn-secondary btn-header-outline" style="padding: 0.65rem 1rem;">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="16" height="16">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                <span style="font-size: 0.85rem; font-weight: 600;">Export</span>
+            </button>
+
+            <!-- Add Client Button -->
+            <button class="btn btn-primary" onclick="openModal('addModal')" style="padding: 0.65rem 1.25rem; font-size: 0.85rem; font-weight: 700; border-radius: var(--radius-sm);">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="16" height="16">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                <span>Add Client</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- KPI Cards Row -->
+    <div class="kpi-grid">
+        <!-- Total Revenue -->
+        <div class="glass-card kpi-card-custom kpi-purple">
+            <div class="kpi-card-top">
+                <div class="kpi-icon-container">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                    </svg>
+                </div>
+                <span class="kpi-label-text">TOTAL REVENUE</span>
+                <div class="kpi-menu-dots">&vellip;</div>
+            </div>
+            <div class="kpi-value-container">
+                <div class="kpi-main-number">&#8377;{{ "{:,.2f}".format(summary.total_revenue) }}</div>
+                <div class="kpi-status-indicator kpi-status-green">
+                    <span class="status-arrow">&blacktriangle;</span> 12.5% <span class="status-period">from last month</span>
+                </div>
+            </div>
+            <!-- Sparkline Curve path stretches dynamically -->
+            <div class="kpi-sparkline-box">
+                <svg viewBox="0 0 220 50" class="sparkline-graphic" preserveAspectRatio="none">
+                    <path d="M0,45 Q20,38 40,43 T80,30 T120,40 T160,25 T200,15 T220,10" fill="none" stroke="#a855f7" stroke-width="2.5" filter="url(#neon-glow-purple)" stroke-linecap="round"/>
+                    <circle cx="220" cy="10" r="3.5" fill="#ffffff" stroke="#a855f7" stroke-width="2.5"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Active AI Agents -->
+        <div class="glass-card kpi-card-custom kpi-green">
+            <div class="kpi-card-top">
+                <div class="kpi-icon-container">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
+                    </svg>
+                </div>
+                <span class="kpi-label-text">ACTIVE AI AGENTS</span>
+                <div class="kpi-menu-dots">&vellip;</div>
+            </div>
+            <div class="kpi-value-container">
+                <div class="kpi-main-number" style="color: var(--color-success);">{{ summary.active_subscriptions }}</div>
+                <div class="kpi-status-indicator kpi-status-green" style="color: var(--color-success);">
+                    <span class="status-arrow">&blacktriangle;</span> 16.7% <span class="status-period">from last month</span>
+                </div>
+            </div>
+            <!-- Sparkline Curve path exactly like the mockup -->
+            <div class="kpi-sparkline-box">
+                <svg viewBox="0 0 220 50" class="sparkline-graphic" preserveAspectRatio="none">
+                    <path d="M0,40 Q25,43 50,38 T100,42 T150,32 T200,38 T220,20" fill="none" stroke="#10b981" stroke-width="2.5" filter="url(#neon-glow-green)" stroke-linecap="round"/>
+                    <circle cx="220" cy="20" r="3.5" fill="#ffffff" stroke="#10b981" stroke-width="2.5"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- VIP Premium -->
+        <div class="glass-card kpi-card-custom kpi-gold">
+            <div class="kpi-card-top">
+                <div class="kpi-icon-container">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3l1.912 5.886H20.1l-4.994 3.63L17.018 18.4 12 14.77 6.982 18.4l1.912-5.884-4.994-3.63h6.188L12 3z"/>
+                    </svg>
+                </div>
+                <span class="kpi-label-text">VIP PREMIUM</span>
+                <div class="kpi-menu-dots">&vellip;</div>
+            </div>
+            <div class="kpi-value-container">
+                <div class="kpi-main-number" style="color: var(--color-premium);">{{ summary.premium_clients }}</div>
+                <div class="kpi-status-indicator kpi-status-green" style="color: var(--color-premium);">
+                    <span class="status-arrow">&blacktriangle;</span> 25% <span class="status-period">from last month</span>
+                </div>
+            </div>
+            <!-- Sparkline Curve path exactly like the mockup -->
+            <div class="kpi-sparkline-box">
+                <svg viewBox="0 0 220 50" class="sparkline-graphic" preserveAspectRatio="none">
+                    <path d="M0,45 Q20,40 40,43 T80,38 T120,42 T160,30 T200,32 T220,18" fill="none" stroke="#f59e0b" stroke-width="2.5" filter="url(#neon-glow-gold)" stroke-linecap="round"/>
+                    <circle cx="220" cy="18" r="3.5" fill="#ffffff" stroke="#f59e0b" stroke-width="2.5"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Total Clients -->
+        <div class="glass-card kpi-card-custom kpi-blue">
+            <div class="kpi-card-top">
+                <div class="kpi-icon-container">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                </div>
+                <span class="kpi-label-text">TOTAL CLIENTS</span>
+                <div class="kpi-menu-dots">&vellip;</div>
+            </div>
+            <div class="kpi-value-container">
+                <div class="kpi-main-number" style="color: var(--color-accent);">{{ summary.total_clients }}</div>
+                <div class="kpi-status-indicator kpi-status-green" style="color: var(--color-accent);">
+                    <span class="status-arrow">&blacktriangle;</span> 11.1% <span class="status-period">from last month</span>
+                </div>
+            </div>
+            <!-- Sparkline Curve path exactly like the mockup -->
+            <div class="kpi-sparkline-box">
+                <svg viewBox="0 0 220 50" class="sparkline-graphic" preserveAspectRatio="none">
+                    <path d="M0,42 Q20,38 40,40 T80,30 T120,38 T160,30 T200,25 T220,12" fill="none" stroke="#06b6d4" stroke-width="2.5" filter="url(#neon-glow-blue)" stroke-linecap="round"/>
+                    <circle cx="220" cy="12" r="3.5" fill="#ffffff" stroke="#06b6d4" stroke-width="2.5"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Middle Row Charts -->
+    <div class="charts-grid">
+        <!-- Revenue Growth Projections -->
+        <div class="glass-card" style="padding: 1.75rem;">
+            <div class="card-header-inner" style="margin-bottom: 1.25rem;">
+                <h3 class="card-title" style="display: flex; align-items: center; gap: 0.65rem; font-size: 1.25rem;">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20" style="color: var(--color-primary);">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                    </svg>
+                    Revenue Growth Projections
+                </h3>
+                
+                <button class="btn btn-secondary btn-sm" style="border-radius: 8px; border-color: var(--card-border); padding: 0.45rem 0.75rem; font-size: 0.78rem; font-weight: 600;">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="14" height="14">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    This Month
+                    <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="3">
+                        <path d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div style="height: 310px; position: relative;">
+                <!-- Glow Overlay Tooltip in Mockup -->
+                <div class="mockup-chart-tooltip" style="position: absolute; top: 38%; right: 18%; z-index: 10; background: rgba(9,9,11,0.92); border: 1.5px solid var(--color-primary); border-radius: 8px; padding: 0.4rem 0.65rem; font-size: 0.75rem; box-shadow: 0 4px 15px rgba(147,51,234,0.3); font-weight: 700;">
+                    <div style="color: var(--text-primary);">&#8377;108,000</div>
+                    <div style="color: var(--text-muted); font-size: 0.65rem; margin-top: 0.1rem;">May 28</div>
+                </div>
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Agent Operating Ratio -->
+        <div class="glass-card" style="padding: 1.75rem; display: flex; flex-direction: column;">
+            <div class="card-header-inner" style="margin-bottom: 1.25rem;">
+                <h3 class="card-title" style="display: flex; align-items: center; gap: 0.65rem; font-size: 1.25rem;">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20" style="color: var(--color-primary);">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    Agent Operating Ratio
+                </h3>
+                <span class="badge" style="background: rgba(16,185,129,0.06); color: var(--color-success); border: 1px solid rgba(16,185,129,0.18); font-size: 0.7rem; padding: 0.25rem 0.5rem; letter-spacing: 0.5px;">ACTIVE / SUSPENDED</span>
+            </div>
+            
+            <div class="agent-ratio-widget-container" style="flex-grow: 1; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1rem 0;">
+                <div style="width: 160px; height: 160px; position: relative; margin: 0 auto;">
+                    <canvas id="ratioChart"></canvas>
+                </div>
+                <div class="agent-ratio-legend" style="flex-grow: 1; display: flex; flex-direction: column; gap: 0.95rem; min-width: 160px;">
+                    <!-- Active -->
+                    <div style="display: flex; align-items: center; width: 100%;">
+                        <span class="legend-dot" style="background-color: var(--color-success); width: 10px; height: 10px;"></span>
+                        <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-secondary);">Active AI Agents</span>
+                        <div style="margin-left: auto; text-align: right;">
+                            <span style="font-size: 1.05rem; font-weight: 800; color: var(--text-primary);">{{ summary.subscription_ratio.active }}</span>
+                            <span style="font-size: 0.78rem; color: var(--text-muted); margin-left: 0.25rem;">
+                                {{ "{:.0f}%".format((summary.subscription_ratio.active / summary.total_clients) * 100) if summary.total_clients > 0 else "0%" }}
+                            </span>
+                        </div>
+                    </div>
+                    <!-- Suspended -->
+                    <div style="display: flex; align-items: center; width: 100%;">
+                        <span class="legend-dot" style="background-color: var(--color-danger); width: 10px; height: 10px;"></span>
+                        <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-secondary);">Suspended Agents</span>
+                        <div style="margin-left: auto; text-align: right;">
+                            <span style="font-size: 1.05rem; font-weight: 800; color: var(--text-primary);">{{ summary.subscription_ratio.inactive }}</span>
+                            <span style="font-size: 0.78rem; color: var(--text-muted); margin-left: 0.25rem;">
+                                {{ "{:.0f}%".format((summary.subscription_ratio.inactive / summary.total_clients) * 100) if summary.total_clients > 0 else "0%" }}
+                            </span>
+                        </div>
+                    </div>
+                    <!-- Divider -->
+                    <div style="height: 1px; background: rgba(255,255,255,0.06); margin: 0.35rem 0;"></div>
+                    <!-- Total -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.92rem; font-weight: 800; color: var(--text-primary);">
+                        <span>Total Agents</span>
+                        <span>{{ summary.total_clients }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Analytics Grid -->
+    <div class="charts-grid" style="grid-template-columns: 1fr 1.2fr;">
+        <!-- AI Sector Distribution -->
+        <div class="glass-card" style="padding: 1.75rem; display: flex; flex-direction: column;">
+            <div class="card-header-inner" style="margin-bottom: 1.25rem;">
+                <h3 class="card-title" style="display: flex; align-items: center; gap: 0.65rem; font-size: 1.25rem;">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20" style="color: var(--color-primary);">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+                    </svg>
+                    AI Sector Distribution
+                </h3>
+                
+                <button class="btn btn-secondary btn-sm" style="border-radius: 8px; border-color: var(--card-border); padding: 0.45rem 0.75rem; font-size: 0.78rem; font-weight: 600;">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="14" height="14">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6z"/>
+                    </svg>
+                    Doughnut Overview
+                </button>
+            </div>
+            
+            <div class="sector-dist-widget" style="flex-grow: 1; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 0.75rem 0;">
+                <!-- Doughnut ring with center text -->
+                <div style="width: 150px; height: 150px; position: relative;">
+                    <div class="doughnut-center-textbox" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; z-index: 1;">
+                        <div style="font-size: 1.5rem; font-weight: 900; color: var(--text-primary); line-height: 1;">{{ summary.categories|length }}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 800; text-transform: uppercase; margin-top: 0.2rem; letter-spacing: 0.5px;">Sectors</div>
+                    </div>
+                    <canvas id="categoryChart"></canvas>
+                </div>
+                
+                <!-- Category Legend dynamic from SQLite -->
+                <div class="sector-dist-legend" style="flex-grow: 1; display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary);">
+                    {% for cat in summary.categories %}
+                        {% set pct = (cat.count / summary.total_clients * 100) if summary.total_clients > 0 else 0 %}
+                        <div style="display: flex; align-items: center;">
+                            <span class="legend-dot" style="background-color: {% if loop.index == 1 %}#8b5cf6{% elif loop.index == 2 %}#06b6d4{% elif loop.index == 3 %}#ec4899{% elif loop.index == 4 %}#f59e0b{% else %}#10b981{% endif %};"></span>
+                            <span>{{ cat.name }}</span>
+                            <span style="margin-left: auto; color: var(--text-primary); font-weight: 800;">{{ "{:.0f}%".format(pct) }}</span>
+                        </div>
+                    {% endfor %}
+                    
+                    <!-- Divider -->
+                    <div style="height: 1px; background: rgba(255,255,255,0.06); margin: 0.25rem 0;"></div>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 800; color: var(--text-primary);">
+                        <div style="display: flex; align-items: center; gap: 0.4rem;">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="15" height="15" style="color: var(--text-muted);">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            Total Sectors
+                        </div>
+                        <span>{{ summary.categories|length }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Sector Financials -->
+        <div class="glass-card" style="padding: 1.75rem; display: flex; flex-direction: column;">
+            <div class="card-header-inner" style="margin-bottom: 1.25rem;">
+                <h3 class="card-title" style="display: flex; align-items: center; gap: 0.65rem; font-size: 1.25rem;">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20" style="color: var(--color-primary);">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                    </svg>
+                    AI Sector Financials
+                </h3>
+                
+                <button class="btn btn-secondary btn-sm" style="border-radius: 8px; border-color: var(--card-border); padding: 0.45rem 0.75rem; font-size: 0.78rem; font-weight: 600;">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="14" height="14">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                    </svg>
+                    Category Summary
+                </button>
+            </div>
+            
+            <div class="table-responsive" style="flex-grow: 1;">
+                <table class="custom-table" style="font-size: 0.85rem;">
+                    <thead>
+                        <tr style="border-bottom: 1.5px solid rgba(255,255,255,0.03);">
+                            <th style="padding: 0.85rem 0.5rem; font-size: 0.75rem; font-weight: 800; color: var(--text-secondary);">SECTOR CATEGORY</th>
+                            <th style="padding: 0.85rem 0.5rem; font-size: 0.75rem; font-weight: 800; color: var(--text-secondary);">CUSTOMERS</th>
+                            <th style="padding: 0.85rem 0.5rem; font-size: 0.75rem; font-weight: 800; color: var(--text-secondary);">COLLECTED REVENUE</th>
+                            <th style="padding: 0.85rem 0.5rem; font-size: 0.75rem; font-weight: 800; color: var(--text-secondary); text-align: right; width: 140px;">TREND</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if summary.categories %}
+                            {% for cat in summary.categories %}
+                                {% set pct_change = (cat.revenue / summary.total_revenue * 100) if summary.total_revenue > 0 else 0 %}
+                                <tr>
+                                    <td style="padding: 1.15rem 0.5rem;">
+                                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                            <div style="width: 24px; height: 24px; background: {% if loop.index == 1 %}rgba(147,51,234,0.12){% elif loop.index == 2 %}rgba(6,182,212,0.12){% elif loop.index == 3 %}rgba(245,158,11,0.12){% elif loop.index == 4 %}rgba(234,179,8,0.12){% else %}rgba(16,185,129,0.12){% endif %}; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: {% if loop.index == 1 %}var(--color-primary){% elif loop.index == 2 %}var(--color-accent){% elif loop.index == 3 %}var(--color-premium){% elif loop.index == 4 %}#eab308{% else %}var(--color-success){% endif %};">
+                                                {% if loop.index == 1 %}
+                                                    <svg fill="currentColor" viewBox="0 0 20 20" width="12" height="12"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+                                                {% elif loop.index == 2 %}
+                                                    <svg fill="currentColor" viewBox="0 0 20 20" width="12" height="12"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg>
+                                                {% elif loop.index == 3 %}
+                                                    <svg fill="currentColor" viewBox="0 0 20 20" width="12" height="12"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 10-2 0v.01a1 1 0 102 0V13zm3 0a1 1 0 10-2 0v.01a1 1 0 102 0V13z" clip-rule="evenodd"/></svg>
+                                                {% else %}
+                                                    <svg fill="currentColor" viewBox="0 0 20 20" width="12" height="12"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/></svg>
+                                                {% endif %}
+                                            </div>
+                                            <span style="font-weight: 700; color: var(--text-primary);">{{ cat.name }}</span>
+                                        </div>
+                                    </td>
+                                    <td style="padding: 1.15rem 0.5rem; color: var(--text-secondary); font-weight: 600;">{{ cat.count }} client{{ 's' if cat.count > 1 else '' }}</td>
+                                    <td style="padding: 1.15rem 0.5rem; font-weight: 800; color: var(--text-primary);">&#8377;{{ "{:,.2f}".format(cat.revenue) }}</td>
+                                    <td style="padding: 1.15rem 0.5rem; text-align: right;">
+                                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem;">
+                                            <span style="color: var(--color-success); font-weight: 700; font-size: 0.78rem;">&blacktriangle; {{ "{:.1f}%".format(pct_change) }}</span>
+                                            <svg viewBox="0 0 50 15" width="45" height="15" style="overflow: visible;" preserveAspectRatio="none">
+                                                <path d="M0,10 Q10,12 20,8 T35,3 T50,0" fill="none" stroke="{% if loop.index == 1 %}#8b5cf6{% elif loop.index == 2 %}#06b6d4{% elif loop.index == 3 %}#ec4899{% elif loop.index == 4 %}#f59e0b{% else %}#10b981{% endif %}" stroke-width="2" filter="url(#neon-glow-{% if loop.index == 1 %}purple{% elif loop.index == 2 %}blue{% elif loop.index == 3 %}purple{% elif loop.index == 4 %}gold{% else %}green{% endif %})" stroke-linecap="round"/>
+                                            </svg>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="empty-state">No sectors recorded yet.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                    <tfoot>
+                        <tr style="font-weight: 800; border-top: 1.5px solid rgba(255,255,255,0.03); color: var(--text-primary);">
+                            <td style="padding: 1.15rem 0.5rem;">Total</td>
+                            <td style="padding: 1.15rem 0.5rem;">{{ summary.total_clients }} clients</td>
+                            <td style="padding: 1.15rem 0.5rem;">&#8377;{{ "{:,.2f}".format(summary.total_revenue) }}</td>
+                            <td style="padding: 1.15rem 0.5rem; text-align: right; color: var(--color-success);">&blacktriangle; 12.5%</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,292 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="content-header">
+    <div class="header-title">
+        <h1>VIP Relationship Center</h1>
+        <p>Monitor priority clients, track service reviews, and log key feedback milestones.</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('customers') }}" class="btn btn-secondary">
+            <!-- Back Arrow SVG -->
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            Customer Directory
+        </a>
+    </div>
+</div>
+
+<!-- KPI Summary Cards -->
+<div class="kpi-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 2rem;">
+    <!-- Active Premium Contracts -->
+    <div class="glass-card kpi-card kpi-premium">
+        <div class="kpi-header">
+            <span class="kpi-title">Premium Vested Accounts</span>
+            <div class="kpi-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                </svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ summary.premium_clients }} VIPs</div>
+        <span class="kpi-subtext">Operating on high priority SLA plans</span>
+    </div>
+
+    <!-- Active Subscription Ratio -->
+    <div class="glass-card kpi-card kpi-blue">
+        <div class="kpi-header">
+            <span class="kpi-title">Premium operating ratio</span>
+            <div class="kpi-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+            </div>
+        </div>
+        <div class="kpi-value">
+            {% if summary.premium_clients > 0 %}
+                {{ "{:.1f}%".format((summary.active_subscriptions / summary.total_clients) * 100) if summary.total_clients > 0 else "100.0%" }}
+            {% else %}
+                0%
+            {% endif %}
+        </div>
+        <span class="kpi-subtext">VIP systems online and active</span>
+    </div>
+</div>
+
+<!-- Split view -->
+<div class="charts-grid" style="grid-template-columns: 1.6fr 1fr;">
+    <!-- Left Column: VIP premium client directory table -->
+    <div class="glass-card">
+        <div class="card-header-inner">
+            <h3 class="card-title">Priority VIP Accounts</h3>
+            <span class="badge badge-premium">High Value Segment</span>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="custom-table" style="font-size: 0.85rem;">
+                <thead>
+                    <tr>
+                        <th>Client Info</th>
+                        <th>Agent Sector</th>
+                        <th>Last Notified</th>
+                        <th style="width: 230px;">Action Workflows</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if premium_customers %}
+                        {% for client in premium_customers %}
+                            <tr>
+                                <td>
+                                    <div class="client-info-cell">
+                                        <span class="client-name">{{ client.name }}</span>
+                                        <span class="client-mobile">+{{ client.mobile }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-category">{{ client.category }}</span>
+                                </td>
+                                <td class="client-mobile">
+                                    {% if client.last_message_sent %}
+                                        {{ client.last_message_sent }}
+                                    {% else %}
+                                        <span style="color: var(--text-muted);">Never notified</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 0.5rem;">
+                                        <!-- Quick Notify Trigger -->
+                                        <button class="btn btn-primary btn-sm btn-quick-notify" 
+                                                onclick="triggerDirectMessage('{{ client.id }}', '{{ client.name }}')"
+                                                style="padding: 6px 12px; font-size: 0.75rem;">
+                                            WhatsApp
+                                        </button>
+                                        <!-- Feedback Logging -->
+                                        <button class="btn btn-secondary btn-sm btn-record-feedback" 
+                                                data-id="{{ client.id }}" 
+                                                data-name="{{ client.name }}"
+                                                style="padding: 6px 12px; font-size: 0.75rem; border-color: rgba(255,255,255,0.06);">
+                                            Log Review
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="empty-state">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="40" height="40" style="margin-bottom: 0.5rem;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3 .922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+                                <h3>No Premium VIPs</h3>
+                                <p>Upgrade standard clients to Premium from the main directory.</p>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Right Column: Feedback / Relationship activity logging timeline -->
+    <div class="glass-card" style="display: flex; flex-direction: column;">
+        <div class="card-header-inner">
+            <h3 class="card-title">VIP Relationship Journal</h3>
+            <span class="badge badge-standard">Review Logs</span>
+        </div>
+        
+        <div class="table-responsive" style="flex-grow: 1; max-height: 400px; overflow-y: auto;">
+            {% if feedback_logs %}
+                <div class="premium-history">
+                    {% for log in feedback_logs %}
+                        <div class="premium-history-item">
+                            <div class="premium-history-header">
+                                <span style="font-weight: 600; color: var(--color-premium);">{{ log.customer_name }}</span>
+                                <span>{{ log.created_at }}</span>
+                            </div>
+                            <div class="premium-history-body">
+                                {{ log.notes }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state" style="padding: 2rem;">
+                    <h3>No Journal Logs</h3>
+                    <p>Enter VIP client review updates using the "Log Review" buttons.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: LOG CLIENT FEEDBACK -->
+<div class="modal-overlay" id="feedbackModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3>Log Client Review</h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <form method="POST" action="{{ url_for('add_feedback') }}">
+            <div class="modal-body">
+                <input type="hidden" name="customer_id" id="feedbackCustomerId">
+                <div class="form-group">
+                    <span style="font-size: 0.85rem; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">
+                        Client: <strong id="feedbackClientName" style="color: var(--text-primary);">[Client Name]</strong>
+                    </span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Review / Feedback Notes *</label>
+                    <textarea name="notes" class="form-control" placeholder="E.g. Requested minor AI automation flows adjustment. System updated." style="height: 120px;" required></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Log</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: DIRECT SINGLE WHATSAPP SENDER -->
+<div class="modal-overlay" id="directWhatsappModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3>Direct WhatsApp Dispatch</h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="directCustomerId">
+            <div class="form-group">
+                <span style="font-size: 0.85rem; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">
+                    Recipient: <strong id="directClientName" style="color: var(--text-primary);">[Client Name]</strong>
+                </span>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Quick Templates</label>
+                <select class="form-control" id="directMessageTemplate">
+                    <option value="">-- Choose template to load --</option>
+                    {% for temp in templates %}
+                        <option value="{{ temp.id }}" data-content="{{ temp.content }}">{{ temp.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Message Content *</label>
+                <textarea class="form-control" id="directWhatsappMessage" placeholder="Write custom message text..." style="height: 140px;"></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
+            <button type="button" class="btn btn-primary" id="sendDirectMessage">Send WhatsApp</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Direct single client messaging helpers
+    function triggerDirectMessage(id, name) {
+        document.getElementById('directCustomerId').value = id;
+        document.getElementById('directClientName').textContent = name;
+        document.getElementById('directWhatsappMessage').value = '';
+        if (document.getElementById('directMessageTemplate')) {
+            document.getElementById('directMessageTemplate').selectedIndex = 0;
+        }
+        window.openModal('directWhatsappModal');
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        const directTemplateSelect = document.getElementById('directMessageTemplate');
+        const directMessageTextarea = document.getElementById('directWhatsappMessage');
+        const sendDirectBtn = document.getElementById('sendDirectMessage');
+        
+        if (directTemplateSelect && directMessageTextarea) {
+            directTemplateSelect.addEventListener('change', () => {
+                const selectedOption = directTemplateSelect.options[directTemplateSelect.selectedIndex];
+                const content = selectedOption.dataset.content || '';
+                directMessageTextarea.value = content;
+            });
+        }
+        
+        if (sendDirectBtn) {
+            sendDirectBtn.addEventListener('click', async () => {
+                const cId = document.getElementById('directCustomerId').value;
+                const message = directMessageTextarea.value.strip ? directMessageTextarea.value.strip() : directMessageTextarea.value;
+                
+                if (!message) {
+                    window.showNotification('Message content cannot be empty.', 'warning');
+                    return;
+                }
+                
+                sendDirectBtn.disabled = true;
+                const originalText = sendDirectBtn.textContent;
+                sendDirectBtn.textContent = 'Sending...';
+                
+                try {
+                    const response = await fetch('/customers/send-whatsapp', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            customer_ids: [cId],
+                            message: message
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    if (result.success && result.success_count > 0) {
+                        window.showNotification('WhatsApp message sent successfully!', 'success');
+                        window.closeModal('directWhatsappModal');
+                        setTimeout(() => location.reload(), 1500);
+                    } else {
+                        window.showNotification(result.errors.length > 0 ? result.errors[0] : 'Failed to send message.', 'danger');
+                    }
+                } catch (err) {
+                    console.error("Error sending single WhatsApp: ", err);
+                    window.showNotification('Connection failure during message dispatch.', 'danger');
+                } finally {
+                    sendDirectBtn.disabled = false;
+                    sendDirectBtn.textContent = originalText;
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

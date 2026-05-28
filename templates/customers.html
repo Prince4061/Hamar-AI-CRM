@@ -1,0 +1,378 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="content-header">
+    <div class="header-title">
+        <h1>Customer Directory</h1>
+        <p>Manage, filter, and import clients. Select records to send direct WhatsApp notifications.</p>
+    </div>
+    <div class="header-actions">
+        <!-- Import CSV Button -->
+        <button class="btn btn-secondary" onclick="openModal('importModal')">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            Import CSV
+        </button>
+        <!-- Add Customer Button -->
+        <button class="btn btn-primary" onclick="openModal('addModal')">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Add Customer
+        </button>
+    </div>
+</div>
+
+<!-- Filters Bar -->
+<div class="filters-bar">
+    <!-- Category pills -->
+    <div class="category-pills">
+        <a href="{{ url_for('customers', category='All', search=search_query, is_premium=is_premium_filter) }}" 
+           class="pill {% if selected_category == 'All' or not selected_category %}active{% endif %}">
+           All Sectors
+        </a>
+        {% for cat in categories %}
+            <a href="{{ url_for('customers', category=cat, search=search_query, is_premium=is_premium_filter) }}" 
+               class="pill {% if selected_category == cat %}active{% endif %}">
+               {{ cat }}
+            </a>
+        {% endfor %}
+    </div>
+
+    <!-- Search Form -->
+    <form method="GET" action="{{ url_for('customers') }}" class="search-box">
+        <input type="hidden" name="category" value="{{ selected_category }}">
+        {% if is_premium_filter is not none %}
+            <input type="hidden" name="is_premium" value="{{ is_premium_filter }}">
+        {% endif %}
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input type="text" name="search" placeholder="Search by name or phone..." class="form-control" value="{{ search_query }}">
+    </form>
+</div>
+
+<!-- Main Table Card -->
+<div class="glass-card">
+    {% if customers %}
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th style="width: 40px;">
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="selectAll">
+                                <span class="checkmark" style="margin-right: 0;"></span>
+                            </label>
+                        </th>
+                        <th>Client Info</th>
+                        <th>AI Agent Category</th>
+                        <th>VIP Premium</th>
+                        <th>Agent Operating Status</th>
+                        <th>Financials (Revenue)</th>
+                        <th>Last Notified</th>
+                        <th style="width: 50px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for client in customers %}
+                        <tr>
+                            <!-- Selection Checkbox -->
+                            <td>
+                                <label class="custom-checkbox">
+                                    <input type="checkbox" class="row-checkbox" value="{{ client.id }}">
+                                    <span class="checkmark" style="margin-right: 0;"></span>
+                                </label>
+                            </td>
+                            <!-- Info -->
+                            <td>
+                                <div class="client-info-cell">
+                                    <span class="client-name">{{ client.name }}</span>
+                                    <span class="client-mobile">+{{ client.mobile }}</span>
+                                </div>
+                            </td>
+                            <!-- Category Badge -->
+                            <td>
+                                <span class="badge badge-category">{{ client.category }}</span>
+                            </td>
+                            <!-- Premium Toggle -->
+                            <td class="badge-premium-cell">
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <label class="switch switch-premium">
+                                        <input type="checkbox" class="premium-toggle" data-id="{{ client.id }}" {% if client.is_premium %}checked{% endif %}>
+                                        <span class="slider"></span>
+                                    </label>
+                                    <span class="premium-badge-text">
+                                        {% if client.is_premium %}
+                                            <span class="badge badge-premium">VIP Premium</span>
+                                        {% else %}
+                                            <span class="badge badge-standard">Standard</span>
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </td>
+                            <!-- Active Status Toggle -->
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <label class="switch">
+                                        <input type="checkbox" class="subscription-toggle" data-id="{{ client.id }}" {% if client.subscription_active %}checked{% endif %}>
+                                        <span class="slider"></span>
+                                    </label>
+                                    <span class="subscription-badge-text">
+                                        {% if client.subscription_active %}
+                                            <span class="badge badge-category" style="background: rgba(16,185,129,0.1); color: var(--color-success); border-color: rgba(16,185,129,0.2);">Active</span>
+                                        {% else %}
+                                            <span class="badge badge-standard" style="background: rgba(244,63,94,0.1); color: var(--color-danger); border-color: rgba(244,63,94,0.2);">Suspended</span>
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </td>
+                            <!-- Revenue Contribution -->
+                            <td style="font-weight: 600;">
+                                &#8377;{{ "{:,.2f}".format(client.amount_paid) }}
+                            </td>
+                            <!-- Last message Timestamp -->
+                            <td class="client-mobile">
+                                {% if client.last_message_sent %}
+                                    {{ client.last_message_sent }}
+                                {% else %}
+                                    <span style="color: var(--text-muted);">Never notified</span>
+                                {% endif %}
+                            </td>
+                            <!-- Actions -->
+                            <td>
+                                <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                                    <!-- Edit Button -->
+                                    <button class="btn btn-secondary btn-sm" 
+                                            onclick="triggerEditModal('{{ client.id }}', '{{ client.name|escape }}', '{{ client.mobile|escape }}', '{{ client.category|escape }}', '{{ client.is_premium }}', '{{ client.subscription_active }}', '{{ client.amount_paid }}')"
+                                            style="border-radius: 8px; border-color: rgba(139,92,246,0.2); color: var(--color-primary); padding: 6px 10px; cursor: pointer; background: transparent;">
+                                        <!-- Edit Icon -->
+                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="14" height="14">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                                        </svg>
+                                    </button>
+                                    <!-- Delete Button -->
+                                    <a href="{{ url_for('delete_customer', customer_id=client.id) }}" class="btn btn-secondary btn-sm" onclick="return confirm('Are you sure you want to remove this client?')" style="border-radius: 8px; border-color: rgba(244,63,94,0.2); color: var(--color-danger); padding: 6px 10px;">
+                                        <!-- Bin Icon -->
+                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="14" height="14">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                        </svg>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <!-- Search Outline Icon -->
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <h3>No Customers Found</h3>
+            <p>Try refining your search query or category filter pills.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Sliding Broadcast Action Drawer -->
+<div class="action-banner" id="actionBanner">
+    <div class="action-banner-text">
+        <span id="selectedCount">0</span> client(s) selected
+    </div>
+    <button class="btn btn-primary" id="openMessageModal">
+        <!-- WhatsApp Icon SVG -->
+        <svg fill="currentColor" viewBox="0 0 24 24" width="18" height="18">
+            <path d="M12 2a10 10 0 0 0-9 15.65L2 22l4.5-1.12A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.29-1.24l-.3-.18-2.67.67.68-2.58-.2-.32A8 8 0 1 1 12 20zm3.8-5.36c-.21-.1-.84-.42-1-.48s-.24-.1-.34.06-.39.48-.48.58-.18.1-.39 0a5 5 0 0 1-2.9-2.54c-.22-.38.22-.36.63-1.16a.4.4 0 0 0-.02-.38c-.05-.1-.44-1.06-.6-1.46s-.3-.34-.4-.34h-.35a.67.67 0 0 0-.49.23 2.06 2.06 0 0 0-.64 1.53c0 1 .73 1.91.83 2a20.4 20.4 0 0 0 7.84 6.94c.48.2 1 .3 1.48.23a2.43 2.43 0 0 0 1.6-1.13c.27-.56.27-1 .18-1.1s-.32-.16-.53-.26z"/>
+        </svg>
+        Send Bulk WhatsApp
+    </button>
+</div>
+
+<!-- MODAL: ADD MANUAL CUSTOMER -->
+<div class="modal-overlay" id="addModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3>Add New Client</h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <form method="POST" action="{{ url_for('add_customer') }}">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" name="name" class="form-control" placeholder="E.g. Rajesh Kumar" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mobile Number * (Include Country Code, e.g. 919876543210)</label>
+                    <input type="text" name="mobile" class="form-control" placeholder="E.g. 919876543210" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">AI Agent Category *</label>
+                    <input type="text" name="category" class="form-control" placeholder="E.g. Real Estate, Retail Shop" required>
+                </div>
+                <div class="form-group" style="display: flex; gap: 2rem; margin-top: 1.5rem;">
+                    <label class="custom-checkbox">
+                        <input type="checkbox" name="is_premium" value="1">
+                        <span class="checkmark"></span>
+                        VIP Premium client
+                    </label>
+                    <label class="custom-checkbox">
+                        <input type="checkbox" name="subscription_active" value="1" checked>
+                        <span class="checkmark"></span>
+                        Active Subscription
+                    </label>
+                </div>
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label class="form-label">Amount Paid initially (INR)</label>
+                    <input type="number" name="amount_paid" class="form-control" value="0.0" step="100">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Create Account</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: CSV FILE IMPORT -->
+<div class="modal-overlay" id="importModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3>Import Customer Dataset</h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <form method="POST" action="{{ url_for('import_csv') }}" enctype="multipart/form-data">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">AI Agent Category Name * (Apply to all imported records)</label>
+                    <input type="text" name="import_category" class="form-control" placeholder="E.g. Real Estate, Retail Automation" required>
+                </div>
+                
+                <div class="form-group" style="margin-top: 1.5rem;">
+                    <label class="form-label">Upload CSV Dataset *</label>
+                    <div class="csv-upload-zone">
+                        <!-- Cloud SVG -->
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                        </svg>
+                        <div class="csv-upload-text">
+                            Drag & drop your CSV file here, or <span>browse files</span>
+                        </div>
+                        <input type="file" name="csv_file" id="csvFileInput" accept=".csv" style="display: none;" required>
+                    </div>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.4; margin-top: 1rem;">
+                    <strong>CSV Columns Format:</strong> The first column will automatically map to <strong>Name</strong> and the second column to <strong>Mobile Number</strong> if headers are not explicitly labeled. Please clean headers to contain 'name' and 'mobile' for optimal precision.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
+                <button type="submit" class="btn btn-accent">Execute Import</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: WHATSAPP BROADCAST MODAL -->
+<div class="modal-overlay" id="whatsappModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3>WhatsApp Broadcast Dispatcher</h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">Select Predefined Templates</label>
+                <select class="form-control" id="messageTemplate">
+                    <option value="">-- Choose template to load --</option>
+                    {% for temp in templates %}
+                        <option value="{{ temp.id }}" data-content="{{ temp.content }}">{{ temp.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Message Content *</label>
+                <textarea class="form-control" id="whatsappMessage" placeholder="Write custom WhatsApp text..." style="height: 150px;"></textarea>
+            </div>
+            
+            <div style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.4;">
+                <strong>Dynamic Placeholders:</strong> Use <code>{name}</code> to inject client names and <code>{category}</code> to inject sector categories into messages. Placeholders resolve automatically on broadcast.
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
+            <button type="button" class="btn btn-primary" id="sendBulkMessage">Send Message</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: EDIT MANUAL CUSTOMER -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3>Edit Client Details</h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <form method="POST" id="editCustomerForm" action="">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" name="name" id="editName" class="form-control" placeholder="E.g. Rajesh Kumar" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mobile Number * (Include Country Code, e.g. 919876543210)</label>
+                    <input type="text" name="mobile" id="editMobile" class="form-control" placeholder="E.g. 919876543210" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">AI Agent Category *</label>
+                    <input type="text" name="category" id="editCategory" class="form-control" placeholder="E.g. Real Estate, Retail Shop" required>
+                </div>
+                <div class="form-group" style="display: flex; gap: 2rem; margin-top: 1.5rem;">
+                    <label class="custom-checkbox">
+                        <input type="checkbox" name="is_premium" id="editIsPremium" value="1">
+                        <span class="checkmark"></span>
+                        VIP Premium client
+                    </label>
+                    <label class="custom-checkbox">
+                        <input type="checkbox" name="subscription_active" id="editSubscriptionActive" value="1">
+                        <span class="checkmark"></span>
+                        Active Subscription
+                    </label>
+                </div>
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label class="form-label">Amount Paid initially (INR)</label>
+                    <input type="number" name="amount_paid" id="editAmountPaid" class="form-control" value="0.0" step="100">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function triggerEditModal(id, name, mobile, category, isPremium, subscriptionActive, amountPaid) {
+        document.getElementById('editName').value = name;
+        document.getElementById('editMobile').value = mobile;
+        document.getElementById('editCategory').value = category;
+        
+        // Handle premium checkbox
+        document.getElementById('editIsPremium').checked = (isPremium === '1' || isPremium === 'True');
+        
+        // Handle subscription checkbox
+        document.getElementById('editSubscriptionActive').checked = (subscriptionActive === '1' || subscriptionActive === 'True');
+        
+        // Handle amount paid
+        document.getElementById('editAmountPaid').value = parseFloat(amountPaid) || 0.0;
+        
+        // Set action URL dynamically
+        document.getElementById('editCustomerForm').action = '/customers/update/' + id;
+        
+        window.openModal('editModal');
+    }
+</script>
+
+{% endblock %}

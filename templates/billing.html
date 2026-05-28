@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="content-header">
+    <div class="header-title">
+        <h1>Subscription Financials</h1>
+        <p>Track client payment histories, subscription values, and log financial transactions.</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('customers') }}" class="btn btn-secondary">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            Customer Directory
+        </a>
+    </div>
+</div>
+
+<!-- Financial Summary Grid -->
+<div class="kpi-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 2rem;">
+    <!-- Aggregate Cash Flow -->
+    <div class="glass-card kpi-card">
+        <div class="kpi-header">
+            <span class="kpi-title">Aggregate cash flow</span>
+            <div class="kpi-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+        </div>
+        <div class="kpi-value">&#8377;{{ "{:,.2f}".format(summary.total_revenue) }}</div>
+        <span class="kpi-subtext">Sum of all collected invoices</span>
+    </div>
+
+    <!-- Active Subscription Plans -->
+    <div class="glass-card kpi-card kpi-green">
+        <div class="kpi-header">
+            <span class="kpi-title">Active billing plans</span>
+            <div class="kpi-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                </svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ summary.active_subscriptions }} / {{ summary.total_clients }} Active</div>
+        <span class="kpi-subtext">Active operating accounts ratio</span>
+    </div>
+</div>
+
+<!-- Billing Transactions Table -->
+<div class="glass-card">
+    <div class="card-header-inner">
+        <h3 class="card-title">Client Billing Directory</h3>
+        <span class="badge badge-standard">Invoices Aggregates</span>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="custom-table" style="font-size: 0.85rem;">
+            <thead>
+                <tr>
+                    <th>Client Info</th>
+                    <th>AI Operating Sector</th>
+                    <th>Billing Plan Level</th>
+                    <th>Operating Status</th>
+                    <th>Amount Paid (INR)</th>
+                    <th style="width: 180px;">Action Workflows</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if customers %}
+                    {% for client in customers %}
+                        <tr>
+                            <td>
+                                <div class="client-info-cell">
+                                    <span class="client-name">{{ client.name }}</span>
+                                    <span class="client-mobile">+{{ client.mobile }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge badge-category">{{ client.category }}</span>
+                            </td>
+                            <td>
+                                {% if client.is_premium %}
+                                    <span class="badge badge-premium">VIP Premium Plan</span>
+                                {% else %}
+                                    <span class="badge badge-standard">Standard Plan</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if client.subscription_active %}
+                                    <span class="badge badge-category" style="background: rgba(16,185,129,0.1); color: var(--color-success); border-color: rgba(16,185,129,0.2);">Online / Active</span>
+                                {% else %}
+                                    <span class="badge badge-standard" style="background: rgba(244,63,94,0.1); color: var(--color-danger); border-color: rgba(244,63,94,0.2);">Suspended</span>
+                                {% endif %}
+                            </td>
+                            <td style="font-weight: 700; font-size: 0.95rem;">
+                                &#8377;{{ "{:,.2f}".format(client.amount_paid) }}
+                            </td>
+                            <td>
+                                <button class="btn btn-primary btn-sm btn-record-payment" 
+                                        onclick="triggerPaymentModal('{{ client.id }}', '{{ client.name }}', '{{ client.amount_paid }}')"
+                                        style="padding: 6px 12px; font-size: 0.75rem;">
+                                    Record Payment
+                                </button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="empty-state">No client transaction billing recorded.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MODAL: RECORD PAYMENT -->
+<div class="modal-overlay" id="paymentModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3>Record Subscription Payment</h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        <form method="POST" id="paymentForm" action="">
+            <div class="modal-body">
+                <div class="form-group">
+                    <span style="font-size: 0.85rem; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">
+                        Client: <strong id="paymentClientName" style="color: var(--text-primary);">[Client Name]</strong>
+                    </span>
+                    <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">
+                        Current Total Paid: <strong id="paymentCurrentTotal" style="color: var(--text-secondary);">&#8377;0.00</strong>
+                    </span>
+                </div>
+                
+                <div class="form-group" style="margin-top: 1.5rem;">
+                    <label class="form-label">Incoming Payment Amount (INR) *</label>
+                    <input type="number" name="amount" class="form-control" placeholder="E.g. 5000" step="50" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Process Transaction</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function triggerPaymentModal(id, name, totalPaid) {
+        document.getElementById('paymentClientName').textContent = name;
+        document.getElementById('paymentCurrentTotal').textContent = '₹' + parseFloat(totalPaid).toLocaleString('en-IN', {minimumFractionDigits: 2});
+        
+        // Dynamically set form action
+        document.getElementById('paymentForm').action = '/billing/record-payment/' + id;
+        
+        window.openModal('paymentModal');
+    }
+</script>
+{% endblock %}
