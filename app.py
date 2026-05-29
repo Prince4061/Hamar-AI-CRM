@@ -2,9 +2,13 @@ from flask import Flask, render_template, request, redirect, url_for, jsonify, f
 import csv
 import io
 import requests
+import base64
 import json
 import os
 import database
+import random
+import re
+import time
 
 app = Flask(__name__)
 app.secret_key = 'hamar_ai_crm_secret_key_ultra_secure_123'
@@ -12,15 +16,26 @@ app.secret_key = 'hamar_ai_crm_secret_key_ultra_secure_123'
 # Ensure database is initialized on startup
 database.init_db()
 
+# Helper to format WhatsApp numbers (default to India +91 if 10-digit)
+def format_whatsapp_number(mobile):
+    if not mobile:
+        return ""
+    clean_mobile = "".join(filter(str.isdigit, str(mobile)))
+    if clean_mobile.startswith('0'):
+        clean_mobile = clean_mobile.lstrip('0')
+    if len(clean_mobile) == 10:
+        clean_mobile = "91" + clean_mobile
+    return clean_mobile
+
 # Evolution API Send Message Utility
-def send_whatsapp_message(mobile, text):
+def send_whatsapp_message(mobile, text, delay_ms=None, presence=None):
     settings = database.get_settings()
     api_url = settings.get('evolution_api_url', '').strip()
     api_key = settings.get('evolution_api_key', '').strip()
     instance = settings.get('evolution_instance_name', 'HamarAI_CRM').strip()
     
     # Standardize mobile format (strip symbols, prefix country code if needed)
-    clean_mobile = "".join(filter(str.isdigit, mobile))
+    clean_mobile = format_whatsapp_number(mobile)
     if not clean_mobile:
         return False, "Invalid mobile number"
         
@@ -39,15 +54,16 @@ def send_whatsapp_message(mobile, text):
         "Content-Type": "application/json"
     }
     
+    final_delay = delay_ms if delay_ms is not None else int(settings.get('whatsapp_delay', 1200))
+    final_presence = presence if presence is not None else "composing"
+    
     payload = {
         "number": clean_mobile,
+        "text": text,
         "options": {
-            "delay": int(settings.get('whatsapp_delay', 1200)),
-            "presence": "composing",
+            "delay": final_delay,
+            "presence": final_presence,
             "linkPreview": True
-        },
-        "textMessage": {
-            "text": text
         }
     }
     
@@ -61,8 +77,65 @@ def send_whatsapp_message(mobile, text):
             return False, f"API Error ({response.status_code}): {response.text}"
     except Exception as e:
         print(f"[Evolution API Exception] {str(e)}")
-        # In case of connection failure, we fallback gracefully for local testing
-        return True, f"Mock Sent (Network connection failed: {str(e)})"
+        return False, f"Network connection failed: {str(e)}"
+
+# Evolution API Send Media Utility
+def send_whatsapp_media(mobile, text, media_base64, mimetype, filename, delay_ms=None, presence=None):
+    settings = database.get_settings()
+    api_url = settings.get('evolution_api_url', '').strip()
+    api_key = settings.get('evolution_api_key', '').strip()
+    instance = settings.get('evolution_instance_name', 'HamarAI_CRM').strip()
+    
+    clean_mobile = format_whatsapp_number(mobile)
+    if not clean_mobile:
+        return False, "Invalid mobile number"
+        
+    if not api_url or not api_key:
+        print(f"[Evolution API MOCK MEDIA] Sending file {filename} ({mimetype}) to {clean_mobile} with caption: {text}")
+        return True, "Mock Sent (Settings not configured)"
+        
+    endpoint = f"{api_url.rstrip('/')}/message/sendMedia/{instance}"
+    
+    headers = {
+        "apikey": api_key,
+        "Content-Type": "application/json"
+    }
+    
+    media_type = "document"
+    if mimetype:
+        if 'image' in mimetype:
+            media_type = "image"
+        elif 'video' in mimetype:
+            media_type = "video"
+        elif 'audio' in mimetype:
+            media_type = "audio"
+            
+    final_delay = delay_ms if delay_ms is not None else int(settings.get('whatsapp_delay', 1200))
+    final_presence = presence if presence is not None else "composing"
+    
+    payload = {
+        "number": clean_mobile,
+        "mediatype": media_type,
+        "mimetype": mimetype,
+        "caption": text,
+        "media": f"data:{mimetype};base64,{media_base64}",
+        "fileName": filename,
+        "options": {
+            "delay": final_delay,
+            "presence": final_presence
+        }
+    }
+    
+    try:
+        response = requests.post(endpoint, json=payload, headers=headers, timeout=20)
+        if response.status_code in [200, 201]:
+            return True, "Message and media sent successfully"
+        else:
+            print(f"[Evolution API Media Error] Code {response.status_code}: {response.text}")
+            return False, f"API Error ({response.status_code}): {response.text}"
+    except Exception as e:
+        print(f"[Evolution API Media Exception] {str(e)}")
+        return False, f"Network connection failed: {str(e)}"
 
 # --- ROUTES ---
 
@@ -252,33 +325,7 @@ def record_payment(customer_id):
 
 @app.route('/premium')
 def premium():
-    premium_list = database.get_customers(is_premium=1)
-    templates = database.get_templates()
-    feedback_logs = database.get_feedback_logs()
-    summary = database.get_analytics_summary()
-    return render_template('premium.html', 
-                           premium_customers=premium_list, 
-                           templates=templates, 
-                           feedback_logs=feedback_logs, 
-                           summary=summary, 
-                           active_page='premium')
-
-@app.route('/premium/feedback/add', methods=['POST'])
-def add_feedback():
-    customer_id = request.form.get('customer_id')
-    notes = request.form.get('notes', '').strip()
-    
-    if not customer_id or not notes:
-        flash('Feedback notes cannot be empty.', 'danger')
-        return redirect(url_for('premium'))
-        
-    try:
-        database.add_feedback(customer_id, notes)
-        flash('VIP Client relationship journal entry logged!', 'success')
-    except Exception as e:
-        flash(f'Error logging feedback: {str(e)}', 'danger')
-        
-    return redirect(url_for('premium'))
+    return redirect(url_for('dashboard'))
 
 @app.route('/settings')
 def settings():
@@ -470,6 +517,126 @@ def convert_lead(lead_id):
     except Exception as e:
         flash(f'Conversion error: {str(e)}', 'danger')
     return redirect(url_for('marketing'))
+
+@app.route('/campaigns')
+def campaigns():
+    category_filter = request.args.get('category', 'All')
+    search_filter = request.args.get('search', '')
+    
+    # Fetch leads using category and search filters
+    leads_list = database.get_leads(category=category_filter, search=search_filter)
+    categories = database.get_lead_categories()
+    templates = database.get_templates()
+    
+    return render_template('campaigns.html',
+                           leads=leads_list,
+                           categories=categories,
+                           templates=templates,
+                           selected_category=category_filter,
+                           search_query=search_filter,
+                           active_page='campaigns')
+
+# Helper to parse SpinTax patterns like {Hello|Hi|Hey}
+def parse_spintax(text):
+    if not text:
+        return ""
+    pattern = re.compile(r'\{([^{}]+)\}')
+    while True:
+        match = pattern.search(text)
+        if not match:
+            break
+        options = match.group(1).split('|')
+        text = text.replace(match.group(0), random.choice(options), 1)
+    return text
+
+@app.route('/campaigns/send-whatsapp', methods=['POST'])
+def send_campaign_whatsapp():
+    lead_ids_raw = request.form.get('lead_ids', '[]')
+    message_text = request.form.get('message', '').strip()
+    
+    # Retrieve Anti-Ban Shield settings
+    antiban_spintax = request.form.get('antiban_spintax') == 'true'
+    antiban_typing = request.form.get('antiban_typing') == 'true'
+    antiban_batching = request.form.get('antiban_batching') == 'true'
+    
+    try:
+        delay_min = int(request.form.get('antiban_delay_min', 5))
+        delay_max = int(request.form.get('antiban_delay_max', 12))
+    except ValueError:
+        delay_min = 5
+        delay_max = 12
+        
+    try:
+        lead_ids = json.loads(lead_ids_raw)
+    except Exception:
+        return jsonify({'success': False, 'message': 'Invalid lead list format.'})
+        
+    if not lead_ids or not message_text:
+        return jsonify({'success': False, 'message': 'No leads selected or empty message.'})
+        
+    # Handle media file upload
+    media_file = request.files.get('media_file')
+    media_base64 = None
+    mimetype = None
+    filename = None
+    
+    if media_file and media_file.filename:
+        try:
+            mimetype = media_file.mimetype
+            filename = media_file.filename
+            file_content = media_file.read()
+            media_base64 = base64.b64encode(file_content).decode('utf-8')
+        except Exception as e:
+            return jsonify({'success': False, 'message': f'Error reading media file: {str(e)}'})
+            
+    success_count = 0
+    errors = []
+    
+    for index, l_id in enumerate(lead_ids):
+        # 1. Smart Campaign Batching Pause: pause 35-45 seconds after every 15 messages
+        if antiban_batching and index > 0 and index % 15 == 0:
+            batch_sleep = random.randint(35, 45)
+            print(f"[Anti-Ban Smart Batching] Pausing campaign for {batch_sleep}s after batch of 15...")
+            time.sleep(batch_sleep)
+            
+        # 2. Smart Spacing Delay: pause between message dispatches
+        if index > 0:
+            msg_sleep = random.randint(delay_min, delay_max)
+            print(f"[Anti-Ban Spacing Delay] Pausing for {msg_sleep}s before next message...")
+            time.sleep(msg_sleep)
+            
+        lead = database.get_lead(l_id)
+        if not lead:
+            continue
+            
+        personalized_text = message_text.replace('{name}', lead['name'])
+        personalized_text = personalized_text.replace('{category}', lead['category'])
+        
+        # 3. SpinTax parsing
+        if antiban_spintax:
+            personalized_text = parse_spintax(personalized_text)
+            
+        # 5. Typing status delays
+        delay_ms = random.randint(1500, 3500) if antiban_typing else 100
+        presence = "composing" if antiban_typing else "available"
+        
+        if media_base64:
+            ok, error_msg = send_whatsapp_media(lead['mobile'], personalized_text, media_base64, mimetype, filename, delay_ms=delay_ms, presence=presence)
+        else:
+            ok, error_msg = send_whatsapp_message(lead['mobile'], personalized_text, delay_ms=delay_ms, presence=presence)
+            
+        if ok:
+            database.update_lead_last_contacted(l_id)
+            success_count += 1
+        else:
+            errors.append(f"{lead['name']}: {error_msg}")
+            
+    return jsonify({
+        'success': True,
+        'success_count': success_count,
+        'failed_count': len(lead_ids) - success_count,
+        'errors': errors
+    })
 
 @app.route('/api/analytics')
 def api_analytics():

@@ -9,7 +9,7 @@
     <div class="header-actions">
         <a href="{{ url_for('customers') }}" class="btn btn-secondary">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-            Customer Directory
+            Client Directory
         </a>
     </div>
 </div>
@@ -58,7 +58,6 @@
                 <tr>
                     <th>Client Info</th>
                     <th>AI Operating Sector</th>
-                    <th>Billing Plan Level</th>
                     <th>Operating Status</th>
                     <th>Amount Paid (INR)</th>
                     <th style="width: 180px;">Action Workflows</th>
@@ -77,13 +76,7 @@
                             <td>
                                 <span class="badge badge-category">{{ client.category }}</span>
                             </td>
-                            <td>
-                                {% if client.is_premium %}
-                                    <span class="badge badge-premium">VIP Premium Plan</span>
-                                {% else %}
-                                    <span class="badge badge-standard">Standard Plan</span>
-                                {% endif %}
-                            </td>
+
                             <td>
                                 {% if client.subscription_active %}
                                     <span class="badge badge-category" style="background: rgba(16,185,129,0.1); color: var(--color-success); border-color: rgba(16,185,129,0.2);">Online / Active</span>

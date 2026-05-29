@@ -41,34 +41,7 @@
             <h1>Dashboard</h1>
             <p>Hamar AI CRM &mdash; Operations overview, revenue tracking, and client sector distributions.</p>
         </div>
-        <div class="header-actions">
-            <!-- Calendar selector -->
-            <button class="btn btn-secondary btn-header-outline" style="padding: 0.65rem 1rem;">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="16" height="16">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                </svg>
-                <span style="font-size: 0.85rem; font-weight: 600;">28 May 2026</span>
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" style="color: var(--text-secondary);">
-                    <path d="M19 9l-7 7-7-7"/>
-                </svg>
-            </button>
 
-            <!-- Export button -->
-            <button class="btn btn-secondary btn-header-outline" style="padding: 0.65rem 1rem;">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="16" height="16">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                </svg>
-                <span style="font-size: 0.85rem; font-weight: 600;">Export</span>
-            </button>
-
-            <!-- Add Client Button -->
-            <button class="btn btn-primary" onclick="openModal('addModal')" style="padding: 0.65rem 1.25rem; font-size: 0.85rem; font-weight: 700; border-radius: var(--radius-sm);">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="16" height="16">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                </svg>
-                <span>Add Client</span>
-            </button>
-        </div>
     </div>
 
     <!-- KPI Cards Row -->
@@ -125,31 +98,7 @@
             </div>
         </div>
 
-        <!-- VIP Premium -->
-        <div class="glass-card kpi-card-custom kpi-gold">
-            <div class="kpi-card-top">
-                <div class="kpi-icon-container">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3l1.912 5.886H20.1l-4.994 3.63L17.018 18.4 12 14.77 6.982 18.4l1.912-5.884-4.994-3.63h6.188L12 3z"/>
-                    </svg>
-                </div>
-                <span class="kpi-label-text">VIP PREMIUM</span>
-                <div class="kpi-menu-dots">&vellip;</div>
-            </div>
-            <div class="kpi-value-container">
-                <div class="kpi-main-number" style="color: var(--color-premium);">{{ summary.premium_clients }}</div>
-                <div class="kpi-status-indicator kpi-status-green" style="color: var(--color-premium);">
-                    <span class="status-arrow">&blacktriangle;</span> 25% <span class="status-period">from last month</span>
-                </div>
-            </div>
-            <!-- Sparkline Curve path exactly like the mockup -->
-            <div class="kpi-sparkline-box">
-                <svg viewBox="0 0 220 50" class="sparkline-graphic" preserveAspectRatio="none">
-                    <path d="M0,45 Q20,40 40,43 T80,38 T120,42 T160,30 T200,32 T220,18" fill="none" stroke="#f59e0b" stroke-width="2.5" filter="url(#neon-glow-gold)" stroke-linecap="round"/>
-                    <circle cx="220" cy="18" r="3.5" fill="#ffffff" stroke="#f59e0b" stroke-width="2.5"/>
-                </svg>
-            </div>
-        </div>
+
 
         <!-- Total Clients -->
         <div class="glass-card kpi-card-custom kpi-blue">
@@ -343,7 +292,7 @@
                     <thead>
                         <tr style="border-bottom: 1.5px solid rgba(255,255,255,0.03);">
                             <th style="padding: 0.85rem 0.5rem; font-size: 0.75rem; font-weight: 800; color: var(--text-secondary);">SECTOR CATEGORY</th>
-                            <th style="padding: 0.85rem 0.5rem; font-size: 0.75rem; font-weight: 800; color: var(--text-secondary);">CUSTOMERS</th>
+                            <th style="padding: 0.85rem 0.5rem; font-size: 0.75rem; font-weight: 800; color: var(--text-secondary);">CLIENTS</th>
                             <th style="padding: 0.85rem 0.5rem; font-size: 0.75rem; font-weight: 800; color: var(--text-secondary);">COLLECTED REVENUE</th>
                             <th style="padding: 0.85rem 0.5rem; font-size: 0.75rem; font-weight: 800; color: var(--text-secondary); text-align: right; width: 140px;">TREND</th>
                         </tr>

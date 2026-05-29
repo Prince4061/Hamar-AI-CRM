@@ -236,19 +236,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 const result = await response.json();
                 
                 if (result.success) {
-                    window.showNotification(`Broadcast completed! Sent: ${result.success_count}, Failed: ${result.failed_count}`, 'success');
-                    
-                    // Close modal and reset selection
-                    window.closeModal('whatsappModal');
-                    whatsappMessageTextarea.value = '';
-                    if (messageTemplateSelect) messageTemplateSelect.selectedIndex = 0;
-                    
-                    rowCheckboxes.forEach(cb => cb.checked = false);
-                    if (selectAllCheckbox) selectAllCheckbox.checked = false;
-                    updateSelectionState();
-                    
-                    // Wait a bit and refresh page to show updated "Last message sent" timestamps
-                    setTimeout(() => location.reload(), 1500);
+                    if (result.failed_count > 0) {
+                        const errorDetails = result.errors.length > 0 ? result.errors.join(', ') : 'Unknown connection issue.';
+                        window.showNotification(`Broadcast Completed with failures! Sent: ${result.success_count}, Failed: ${result.failed_count}. Error: ${errorDetails}`, 'danger');
+                    } else {
+                        window.showNotification(`Broadcast completed! Sent: ${result.success_count}, Failed: ${result.failed_count}`, 'success');
+                        
+                        // Close modal and reset selection
+                        window.closeModal('whatsappModal');
+                        whatsappMessageTextarea.value = '';
+                        if (messageTemplateSelect) messageTemplateSelect.selectedIndex = 0;
+                        
+                        rowCheckboxes.forEach(cb => cb.checked = false);
+                        if (selectAllCheckbox) selectAllCheckbox.checked = false;
+                        updateSelectionState();
+                        
+                        // Wait a bit and refresh page to show updated "Last message sent" timestamps
+                        setTimeout(() => location.reload(), 1500);
+                    }
                 } else {
                     window.showNotification(result.message || 'Error executing broadcast.', 'danger');
                 }

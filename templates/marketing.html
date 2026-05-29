@@ -67,7 +67,7 @@
             </div>
         </div>
         <div class="kpi-value">{{ leads_summary.converted_leads }} Converted</div>
-        <span class="kpi-subtext">Leads turned active customers!</span>
+        <span class="kpi-subtext">Leads turned active clients!</span>
     </div>
 </div>
 
@@ -302,17 +302,17 @@
     </div>
 </div>
 
-<!-- MODAL: CONVERT PROSPECT TO CUSTOMER -->
+<!-- MODAL: CONVERT PROSPECT TO CLIENT -->
 <div class="modal-overlay" id="convertLeadModal">
     <div class="modal-container">
         <div class="modal-header">
-            <h3>Convert Prospect to Customer</h3>
+            <h3>Convert Prospect to Client</h3>
             <button class="modal-close">&times;</button>
         </div>
         <form method="POST" id="convertLeadForm" action="">
             <div class="modal-body">
                 <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.4;">
-                    Converting prospect <strong id="convertLeadNameText" style="color: var(--text-primary);">[Name]</strong> into an active subscribed client. This will automatically add them into your active customer directory.
+                    Converting prospect <strong id="convertLeadNameText" style="color: var(--text-primary);">[Name]</strong> into an active subscribed client. This will automatically add them into your active client directory.
                 </p>
                 <div class="form-group">
                     <label class="form-label">Initial Subscription Value / Amount Paid (INR) *</label>
@@ -321,7 +321,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
-                <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: none;">Activate Customer Plan</button>
+                <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: none;">Activate Client Plan</button>
             </div>
         </form>
     </div>

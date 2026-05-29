@@ -1,0 +1,478 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="content-header">
+    <div class="header-title">
+        <h1>Campaigns Center</h1>
+        <p>Broadcast bulk WhatsApp notifications with text & media attachments (Images, Videos, PDFs) to your lead prospects.</p>
+    </div>
+</div>
+
+<div class="charts-grid" style="grid-template-columns: 1.4fr 1fr; gap: 2rem;">
+    <!-- Left Column: Lead Prospects Directory -->
+    <div class="glass-card" style="display: flex; flex-direction: column; padding: 1.75rem;">
+        <div class="card-header-inner" style="margin-bottom: 1.25rem;">
+            <h3 class="card-title">Select Target Prospects</h3>
+            <span class="badge badge-category" style="background: rgba(139,92,246,0.08); color: var(--color-primary); border-color: rgba(139,92,246,0.2);">Lead Database</span>
+        </div>
+
+        <!-- Filters Bar -->
+        <div class="filters-bar" style="margin-bottom: 1.5rem;">
+            <!-- Category Pills -->
+            <div class="category-pills" style="margin-bottom: 0.5rem;">
+                <a href="{{ url_for('campaigns', category='All', search=search_query) }}" 
+                   class="pill {% if selected_category == 'All' or not selected_category %}active{% endif %}">
+                   All AI Sectors
+                </a>
+                {% for cat in categories %}
+                    <a href="{{ url_for('campaigns', category=cat, search=search_query) }}" 
+                       class="pill {% if selected_category == cat %}active{% endif %}">
+                       {{ cat }}
+                    </a>
+                {% endfor %}
+            </div>
+
+            <!-- Search Field -->
+            <form method="GET" action="{{ url_for('campaigns') }}" class="search-box" style="min-width: 250px;">
+                <input type="hidden" name="category" value="{{ selected_category }}">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <input type="text" name="search" placeholder="Search leads by name..." class="form-control" value="{{ search_query }}">
+            </form>
+        </div>
+
+        <!-- Leads Table -->
+        <div class="table-responsive" style="flex-grow: 1; max-height: 480px; overflow-y: auto;">
+            <table class="custom-table" style="font-size: 0.85rem;">
+                <thead>
+                    <tr>
+                        <th style="width: 40px; padding: 0.85rem;">
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="selectAllLeads">
+                                <span class="checkmark" style="margin-right: 0;"></span>
+                            </label>
+                        </th>
+                        <th style="padding: 0.85rem;">Prospect Name</th>
+                        <th style="padding: 0.85rem;">Target AI Sector</th>
+                        <th style="padding: 0.85rem;">Lead Status</th>
+                        <th style="padding: 0.85rem;">Last Contacted</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if leads %}
+                        {% for lead in leads %}
+                            <tr style="opacity: {% if lead.status == 'Converted' %}0.6{% else %}1{% endif %};">
+                                <td>
+                                    {% if lead.status != 'Converted' %}
+                                        <label class="custom-checkbox">
+                                            <input type="checkbox" class="lead-row-checkbox" value="{{ lead.id }}" data-mobile="{{ lead.mobile }}" data-name="{{ lead.name }}">
+                                            <span class="checkmark" style="margin-right: 0;"></span>
+                                        </label>
+                                    {% else %}
+                                        <span style="font-size: 0.75rem; color: var(--text-muted); display: block; text-align: center;">✓</span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 1rem 0.85rem;">
+                                    <div class="client-info-cell">
+                                        <span class="client-name">{{ lead.name }}</span>
+                                        <span class="client-mobile">+{{ lead.mobile }}</span>
+                                    </div>
+                                </td>
+                                <td style="padding: 1rem 0.85rem;">
+                                    <span class="badge badge-category">{{ lead.category }}</span>
+                                </td>
+                                <td style="padding: 1rem 0.85rem;">
+                                    {% if lead.status == 'Lead' %}
+                                        <span class="badge" style="background: rgba(139, 92, 246, 0.1); color: var(--color-primary); border: 1px solid rgba(139, 92, 246, 0.2);">Cold Lead</span>
+                                    {% elif lead.status == 'Contacted' %}
+                                        <span class="badge" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.2);">Contacted</span>
+                                    {% else %}
+                                        <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: var(--color-success); border: 1px solid rgba(16, 185, 129, 0.2);">Converted</span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 1rem 0.85rem;" class="client-mobile">
+                                    {% if lead.last_contacted %}
+                                        {{ lead.last_contacted }}
+                                    {% else %}
+                                        <span style="color: var(--text-muted);">Not contacted</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="empty-state" style="padding: 3rem; text-align: center;">
+                                <h3>No Leads Found</h3>
+                                <p>Refine your search query or add prospects in the Marketing section.</p>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Right Column: Campaign Control Center -->
+    <div class="glass-card" style="display: flex; flex-direction: column; padding: 1.75rem;">
+        <div class="card-header-inner" style="margin-bottom: 1.5rem;">
+            <h3 class="card-title">Campaign Dispatcher</h3>
+            <span id="selectedCountBadge" class="badge badge-standard" style="background: rgba(255,255,255,0.04); color: var(--text-primary); border-color: rgba(255,255,255,0.08);">0 Selected</span>
+        </div>
+
+        <form id="campaignForm" enctype="multipart/form-data">
+            <!-- Message template loader -->
+            <div class="form-group">
+                <label class="form-label">Predefined Template</label>
+                <select class="form-control" id="templateSelect">
+                    <option value="">-- Customize template --</option>
+                    {% for temp in templates %}
+                        <option value="{{ temp.id }}" data-content="{{ temp.content }}">{{ temp.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Campaign message text area -->
+            <div class="form-group">
+                <label class="form-label">Campaign Message *</label>
+                <textarea class="form-control" id="campaignMessage" placeholder="Write custom target WhatsApp campaign text..." style="height: 140px; font-size: 0.85rem; line-height: 1.45;" required></textarea>
+                <div style="font-size: 0.72rem; color: var(--text-muted); line-height: 1.4; margin-top: 0.4rem;">
+                    <strong>Dynamic Placeholders:</strong> Use <code>{name}</code> to inject prospect names and <code>{category}</code> to inject target sector categories.
+                </div>
+            </div>
+
+            <!-- Campaign Media Uploader -->
+            <div class="form-group">
+                <label class="form-label">Attach Media File (Optional)</label>
+                <div class="csv-upload-zone" id="mediaDropzone" style="height: 100px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 1rem; border: 1.5px dashed var(--card-border); border-radius: var(--radius-sm); background: rgba(255,255,255,0.015); cursor: pointer; transition: var(--transition-smooth);">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="22" height="22" style="color: var(--text-muted); margin-bottom: 0.25rem;" id="mediaUploadIcon">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    <div class="csv-upload-text" id="mediaUploadText" style="font-size: 0.8rem; color: var(--text-secondary);">
+                        Upload Photo, Video, or PDF here
+                    </div>
+                    <input type="file" id="mediaFileInput" accept="image/*,video/*,application/pdf" style="display: none;">
+                </div>
+                
+                <!-- Media Preview and Clear details -->
+                <div id="mediaPreviewContainer" style="display: none; align-items: center; gap: 0.75rem; background: rgba(255,255,255,0.02); border: 1px solid var(--card-border); border-radius: var(--radius-sm); padding: 0.65rem 0.85rem; margin-top: 0.75rem;">
+                    <div style="width: 32px; height: 32px; background: rgba(139,92,246,0.1); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: var(--color-primary);" id="previewFileIcon">
+                        <!-- Icon matches file type -->
+                    </div>
+                    <div style="flex-grow: 1; min-width: 0;">
+                        <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" id="previewFileName">filename.png</div>
+                        <div style="font-size: 0.7rem; color: var(--text-muted);" id="previewFileSize">150 KB</div>
+                    </div>
+                    <button type="button" id="clearMediaBtn" style="background: transparent; border: none; color: var(--color-danger); cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center; border-radius: 50%;">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="16" height="16">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Anti-Ban Shield Settings -->
+            <div class="antiban-shield-card" style="margin-top: 1.25rem; margin-bottom: 1.25rem; padding: 1.25rem; background: rgba(139, 92, 246, 0.03); border: 1px dashed rgba(139, 92, 246, 0.25); border-radius: var(--radius-sm);">
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18" style="color: var(--color-primary);">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                    <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-primary); letter-spacing: 0.3px;">WhatsApp Anti-Ban Shield Active</span>
+                </div>
+                
+                <!-- Spintax Row -->
+                <div style="display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+                    <label class="custom-checkbox" style="font-size: 0.78rem; display: flex; align-items: center;">
+                        <input type="checkbox" id="antibanSpintax" checked>
+                        <span class="checkmark"></span>
+                        Enable SpinTax (Dynamic text randomization)
+                    </label>
+                </div>
+
+                <!-- Delay & Batching Row -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+                    <label class="custom-checkbox" style="font-size: 0.78rem; display: flex; align-items: center;">
+                        <input type="checkbox" id="antibanTyping" checked>
+                        <span class="checkmark"></span>
+                        Typing Emulation
+                    </label>
+                    <label class="custom-checkbox" style="font-size: 0.78rem; display: flex; align-items: center;">
+                        <input type="checkbox" id="antibanBatching" checked>
+                        <span class="checkmark"></span>
+                        Smart Batching
+                    </label>
+                </div>
+
+                <!-- Custom Speed / Delay Slider -->
+                <div class="form-group" style="margin-bottom: 0; margin-top: 0.75rem;">
+                    <label class="form-label" style="font-size: 0.75rem; color: var(--text-secondary); display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem;">
+                        <span>Random Spacing Delay:</span>
+                        <span id="delayLabel" style="font-weight: 700; color: var(--color-primary); font-size: 0.8rem;">5 - 12 sec</span>
+                    </label>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <input type="range" id="antibanDelayRange" min="2" max="30" value="8" style="flex-grow: 1; accent-color: var(--color-primary); cursor: pointer; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px;">
+                    </div>
+                    <div style="font-size: 0.68rem; color: var(--text-muted); line-height: 1.35; margin-top: 0.4rem;">
+                        A random pause will be simulated between message dispatches to mirror authentic human speed.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dispatch Button -->
+            <button type="button" class="btn btn-primary" id="dispatchCampaignBtn" style="width: 100%; margin-top: 1rem; border-radius: var(--radius-sm); padding: 0.85rem 1.5rem; letter-spacing: 0.5px;">
+                <!-- Megaphone icon -->
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18" id="sendBtnIcon">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/>
+                </svg>
+                <span id="sendBtnText">Launch WhatsApp Campaign</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const selectAllLeads = document.getElementById('selectAllLeads');
+    const leadCheckboxes = document.querySelectorAll('.lead-row-checkbox');
+    const selectedCountBadge = document.getElementById('selectedCountBadge');
+    
+    let selectedLeadIds = [];
+    
+    // Update Selection Status Badge
+    function updateSelectionStatus() {
+        selectedLeadIds = [];
+        leadCheckboxes.forEach(cb => {
+            if (cb.checked) {
+                selectedLeadIds.push(cb.value);
+            }
+        });
+        selectedCountBadge.textContent = `${selectedLeadIds.length} Selected`;
+        
+        // Dynamic active state styling
+        if (selectedLeadIds.length > 0) {
+            selectedCountBadge.style.background = 'rgba(139,92,246,0.12)';
+            selectedCountBadge.style.color = 'var(--color-primary)';
+            selectedCountBadge.style.borderColor = 'rgba(139,92,246,0.22)';
+        } else {
+            selectedCountBadge.style.background = 'rgba(255,255,255,0.04)';
+            selectedCountBadge.style.color = 'var(--text-primary)';
+            selectedCountBadge.style.borderColor = 'rgba(255,255,255,0.08)';
+        }
+    }
+    
+    if (selectAllLeads) {
+        selectAllLeads.addEventListener('change', () => {
+            leadCheckboxes.forEach(cb => {
+                cb.checked = selectAllLeads.checked;
+            });
+            updateSelectionStatus();
+        });
+    }
+    
+    leadCheckboxes.forEach(cb => {
+        cb.addEventListener('change', () => {
+            updateSelectionStatus();
+            if (!cb.checked && selectAllLeads) {
+                selectAllLeads.checked = false;
+            }
+        });
+    });
+
+    // Template Selector Loader
+    const templateSelect = document.getElementById('templateSelect');
+    const campaignMessage = document.getElementById('campaignMessage');
+    
+    if (templateSelect && campaignMessage) {
+        templateSelect.addEventListener('change', () => {
+            const selectedOption = templateSelect.options[templateSelect.selectedIndex];
+            const content = selectedOption.dataset.content || '';
+            campaignMessage.value = content;
+        });
+    }
+
+    // Anti-Ban Delay Range Listener
+    const delayRangeInput = document.getElementById('antibanDelayRange');
+    const delayLabel = document.getElementById('delayLabel');
+    if (delayRangeInput && delayLabel) {
+        delayRangeInput.addEventListener('input', () => {
+            const val = parseInt(delayRangeInput.value);
+            const min = Math.max(1, val - 3);
+            const max = val + 4;
+            delayLabel.textContent = `${min} - ${max} sec`;
+        });
+    }
+
+    // Media Uploader Handlers
+    const mediaDropzone = document.getElementById('mediaDropzone');
+    const mediaFileInput = document.getElementById('mediaFileInput');
+    const mediaPreviewContainer = document.getElementById('mediaPreviewContainer');
+    const previewFileName = document.getElementById('previewFileName');
+    const previewFileSize = document.getElementById('previewFileSize');
+    const previewFileIcon = document.getElementById('previewFileIcon');
+    const clearMediaBtn = document.getElementById('clearMediaBtn');
+    
+    if (mediaDropzone && mediaFileInput) {
+        mediaDropzone.addEventListener('click', () => mediaFileInput.click());
+        
+        // Handle drag & drop events
+        mediaDropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            mediaDropzone.style.borderColor = 'var(--color-primary)';
+            mediaDropzone.style.background = 'rgba(139, 92, 246, 0.04)';
+        });
+        
+        ['dragleave', 'drop'].forEach(eventName => {
+            mediaDropzone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                mediaDropzone.style.borderColor = 'var(--card-border)';
+                mediaDropzone.style.background = 'rgba(255, 255, 255, 0.015)';
+            });
+        });
+        
+        mediaDropzone.addEventListener('drop', (e) => {
+            if (e.dataTransfer.files.length > 0) {
+                mediaFileInput.files = e.dataTransfer.files;
+                handleMediaFileSelection();
+            }
+        });
+        
+        mediaFileInput.addEventListener('change', () => {
+            handleMediaFileSelection();
+        });
+    }
+    
+    function handleMediaFileSelection() {
+        if (mediaFileInput.files.length > 0) {
+            const file = mediaFileInput.files[0];
+            previewFileName.textContent = file.name;
+            
+            // Format file size
+            const sizeKB = (file.size / 1024).toFixed(1);
+            if (sizeKB > 1024) {
+                previewFileSize.textContent = `${(sizeKB / 1024).toFixed(2)} MB`;
+            } else {
+                previewFileSize.textContent = `${sizeKB} KB`;
+            }
+            
+            // Render file type specific SVG Icon inside preview box
+            let fileIconSvg = '';
+            if (file.type.includes('image')) {
+                fileIconSvg = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`;
+            } else if (file.type.includes('video')) {
+                fileIconSvg = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>`;
+            } else {
+                fileIconSvg = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2zM9 9h1M9 13h6m-6 4h6"/></svg>`;
+            }
+            previewFileIcon.innerHTML = fileIconSvg;
+            
+            // Show preview box, dim dropzone
+            mediaPreviewContainer.style.display = 'flex';
+            mediaDropzone.style.opacity = '0.5';
+            mediaDropzone.style.pointerEvents = 'none';
+        }
+    }
+    
+    if (clearMediaBtn) {
+        clearMediaBtn.addEventListener('click', () => {
+            mediaFileInput.value = '';
+            mediaPreviewContainer.style.display = 'none';
+            mediaDropzone.style.opacity = '1';
+            mediaDropzone.style.pointerEvents = 'auto';
+        });
+    }
+
+    // Launch/Dispatch Campaign Broadcast
+    const dispatchCampaignBtn = document.getElementById('dispatchCampaignBtn');
+    
+    if (dispatchCampaignBtn) {
+        dispatchCampaignBtn.addEventListener('click', async () => {
+            if (selectedLeadIds.length === 0) {
+                window.showNotification('Please select at least one prospect to send campaign.', 'warning');
+                return;
+            }
+            
+            const message = campaignMessage.value.trim();
+            if (!message) {
+                window.showNotification('Campaign message content cannot be empty.', 'warning');
+                campaignMessage.focus();
+                return;
+            }
+            
+            // Set sending / dispatching states
+            dispatchCampaignBtn.disabled = true;
+            const originalText = document.getElementById('sendBtnText').textContent;
+            document.getElementById('sendBtnText').textContent = 'Dispatching Campaign...';
+            
+            const btnIconContainer = document.getElementById('sendBtnIcon');
+            btnIconContainer.style.animation = 'spin 1.5s infinite linear';
+            
+            // Prepare multipart form data payload
+            const formData = new FormData();
+            formData.append('lead_ids', JSON.stringify(selectedLeadIds));
+            formData.append('message', message);
+            
+            if (mediaFileInput.files.length > 0) {
+                formData.append('media_file', mediaFileInput.files[0]);
+            }
+
+            // Anti-Ban Shield Parameters
+            formData.append('antiban_spintax', document.getElementById('antibanSpintax').checked);
+            formData.append('antiban_typing', document.getElementById('antibanTyping').checked);
+            formData.append('antiban_batching', document.getElementById('antibanBatching').checked);
+            
+            const delayVal = parseInt(document.getElementById('antibanDelayRange').value);
+            const minDelay = Math.max(1, delayVal - 3);
+            const maxDelay = delayVal + 4;
+            formData.append('antiban_delay_min', minDelay);
+            formData.append('antiban_delay_max', maxDelay);
+            
+            try {
+                const response = await fetch('/campaigns/send-whatsapp', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    if (result.failed_count > 0) {
+                        const errorDetails = result.errors.length > 0 ? result.errors.join(', ') : 'Unknown connection issue.';
+                        window.showNotification(`Campaign Failed! Sent: ${result.success_count}, Failed: ${result.failed_count}. Error: ${errorDetails}`, 'danger');
+                    } else {
+                        window.showNotification(`Campaign Dispatch Complete! Sent: ${result.success_count}, Failed: ${result.failed_count}`, 'success');
+                        
+                        // Clear inputs & selections
+                        campaignMessage.value = '';
+                        if (templateSelect) templateSelect.selectedIndex = 0;
+                        if (clearMediaBtn) clearMediaBtn.click();
+                        
+                        leadCheckboxes.forEach(cb => cb.checked = false);
+                        if (selectAllLeads) selectAllLeads.checked = false;
+                        updateSelectionStatus();
+                        
+                        // Refresh the logs / timestamps
+                        setTimeout(() => location.reload(), 1500);
+                    }
+                } else {
+                    window.showNotification(result.message || 'Error executing broadcast campaign.', 'danger');
+                }
+            } catch (err) {
+                console.error("Error dispatching broadcast campaign: ", err);
+                window.showNotification('Connection failure during broadcast campaign dispatch.', 'danger');
+            } finally {
+                dispatchCampaignBtn.disabled = false;
+                document.getElementById('sendBtnText').textContent = originalText;
+                btnIconContainer.style.animation = 'none';
+            }
+        });
+    }
+});
+</script>
+
+<style>
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+</style>
+{% endblock %}

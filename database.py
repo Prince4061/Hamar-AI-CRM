@@ -276,6 +276,14 @@ def get_categories():
     conn.close()
     return [row['category'] for row in rows if row['category']]
 
+def get_lead_categories():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT DISTINCT category FROM leads ORDER BY category ASC")
+    rows = cursor.fetchall()
+    conn.close()
+    return [row['category'] for row in rows if row['category']]
+
 # Analytics functions
 def get_analytics_summary():
     conn = get_db_connection()
