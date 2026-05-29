@@ -118,7 +118,7 @@ def send_whatsapp_media(mobile, text, media_base64, mimetype, filename, delay_ms
         "mediatype": media_type,
         "mimetype": mimetype,
         "caption": text,
-        "media": f"data:{mimetype};base64,{media_base64}",
+        "media": media_base64,
         "fileName": filename,
         "options": {
             "delay": final_delay,
@@ -169,7 +169,7 @@ def customers():
 @app.route('/customers/add', methods=['POST'])
 def add_customer():
     name = request.form.get('name')
-    mobile = request.form.get('mobile')
+    mobile = format_whatsapp_number(request.form.get('mobile'))
     category = request.form.get('category')
     is_premium = 1 if request.form.get('is_premium') else 0
     subscription_active = 1 if request.form.get('subscription_active') else 0
@@ -187,7 +187,7 @@ def add_customer():
 @app.route('/customers/update/<int:customer_id>', methods=['POST'])
 def update_customer(customer_id):
     name = request.form.get('name')
-    mobile = request.form.get('mobile')
+    mobile = format_whatsapp_number(request.form.get('mobile'))
     category = request.form.get('category')
     is_premium = 1 if request.form.get('is_premium') else 0
     subscription_active = 1 if request.form.get('subscription_active') else 0
@@ -261,8 +261,8 @@ def import_csv():
             mobile = row[mobile_idx].strip()
             
             if name and mobile:
-                # Strip extra characters from phone numbers
-                clean_mobile = "".join(filter(str.isdigit, mobile))
+                # Strip extra characters and format phone numbers
+                clean_mobile = format_whatsapp_number(mobile)
                 database.add_customer(name=name, mobile=clean_mobile, category=category)
                 imported_count += 1
                 
@@ -389,7 +389,7 @@ def marketing():
 @app.route('/marketing/add', methods=['POST'])
 def add_marketing_lead():
     name = request.form.get('name')
-    mobile = request.form.get('mobile')
+    mobile = format_whatsapp_number(request.form.get('mobile'))
     category = request.form.get('category')
     status = request.form.get('status', 'Lead')
     
@@ -404,7 +404,7 @@ def add_marketing_lead():
 @app.route('/marketing/update/<int:lead_id>', methods=['POST'])
 def update_marketing_lead(lead_id):
     name = request.form.get('name')
-    mobile = request.form.get('mobile')
+    mobile = format_whatsapp_number(request.form.get('mobile'))
     category = request.form.get('category')
     status = request.form.get('status', 'Lead')
     
@@ -460,7 +460,7 @@ def import_leads_csv():
             mobile = row[mobile_idx].strip()
             
             if name and mobile:
-                clean_mobile = "".join(filter(str.isdigit, mobile))
+                clean_mobile = format_whatsapp_number(mobile)
                 database.add_lead(name=name, mobile=clean_mobile, category=category)
                 imported_count += 1
                 
@@ -469,6 +469,20 @@ def import_leads_csv():
         flash(f'Error parsing CSV file: {str(e)}', 'danger')
         
     return redirect(url_for('marketing'))
+
+@app.route('/marketing/delete-bulk', methods=['POST'])
+def delete_marketing_leads_bulk():
+    data = request.get_json() or {}
+    lead_ids = data.get('lead_ids', [])
+    
+    if not lead_ids:
+        return jsonify({'success': False, 'message': 'No leads selected.'})
+        
+    try:
+        database.delete_leads_bulk(lead_ids)
+        return jsonify({'success': True, 'message': f'Successfully deleted {len(lead_ids)} prospective leads!'})
+    except Exception as e:
+        return jsonify({'success': False, 'message': f'Error executing bulk deletion: {str(e)}'})
 
 @app.route('/marketing/send-whatsapp', methods=['POST'])
 def send_bulk_leads_whatsapp():

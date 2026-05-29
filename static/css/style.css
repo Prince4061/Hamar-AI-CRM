@@ -829,6 +829,20 @@ textarea.form-control {
     bottom: 2.5rem;
 }
 
+#deleteSelectedLeadsBtn {
+    border-color: rgba(244, 63, 94, 0.35) !important;
+    color: var(--color-danger) !important;
+    background: rgba(244, 63, 94, 0.04) !important;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+#deleteSelectedLeadsBtn:hover {
+    background: rgba(244, 63, 94, 0.12) !important;
+    border-color: rgba(244, 63, 94, 0.7) !important;
+    box-shadow: 0 0 15px rgba(244, 63, 94, 0.25) !important;
+    transform: translateY(-2px);
+}
+
 .action-banner-text {
     font-weight: 600;
     font-size: 1.05rem;

@@ -482,6 +482,16 @@ def delete_lead(lead_id):
     conn.commit()
     conn.close()
 
+def delete_leads_bulk(lead_ids):
+    if not lead_ids:
+        return
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    placeholders = ','.join('?' for _ in lead_ids)
+    cursor.execute(f"DELETE FROM leads WHERE id IN ({placeholders})", lead_ids)
+    conn.commit()
+    conn.close()
+
 def update_lead_last_contacted(lead_id):
     conn = get_db_connection()
     cursor = conn.cursor()
